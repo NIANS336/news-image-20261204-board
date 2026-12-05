@@ -99,11 +99,11 @@ STORIES = [
      "WHO fuel stops; US weighs 500 troops in Rafah. Hezbollah's day of rage, day 3.", "GAZA / LEBANON"),
 ]
 
-TOP = 168
+TOP = 162
 GUT = 14
 CW = (W - MARG * 2 - GUT) // 2
-CH = 168
-GAP = 8
+CH = 158
+GAP = 6
 for i, (tag, col, head, body, place) in enumerate(STORIES):
     c, r = i % 2, i // 2
     x = MARG + c * (CW + GUT)
@@ -118,23 +118,42 @@ for i, (tag, col, head, body, place) in enumerate(STORIES):
     # headline (up to two lines), then the detail (up to two lines)
     hf, hl = block(head, HEAD, CW - 36, 2)
     d.multiline_text((x + 18, y + 50), "\n".join(hl), font=hf, fill=INK, spacing=-2)
+    # the detail sits under the headline wherever it ended, so the two never collide
     bf, bl = block(body, BODY, CW - 36, 2)
-    d.multiline_text((x + 18, y + CH - 54), "\n".join(bl), font=bf, fill=DIM, spacing=2)
+    body_y = y + 52 + len(hl) * (hf.size - 2) + 10
+    d.multiline_text((x + 18, body_y), "\n".join(bl), font=bf, fill=DIM, spacing=2)
 
 # ---- the day's numbers ----
 SB = TOP + 4 * (CH + GAP) + 4
-d.rectangle([MARG, SB, W - MARG, SB + 104], fill=PAPER)
-d.text((46, SB + 9), "THE DAY THE NUMBERS MOVED  ·  LOCAL CLOSE / 06:15 GMT", font=TICKL, fill=(92, 102, 122))
+d.rectangle([MARG, SB, W - MARG, SB + 90], fill=PAPER)
+d.text((46, SB + 6), "THE DAY THE NUMBERS MOVED  ·  LOCAL CLOSE / 06:15 GMT  ·  NO NETWORK AT GRADE TIME", font=TICKL, fill=(92, 102, 122))
 TICKS = [("KOSPI", "-5.0%"), ("NIKKEI", "-2.6%"), ("NASDAQ", "+0.9%"), ("BITCOIN", "-2.1%"),
          ("GOLD", "-2.4%"), ("USD/JPY", "160.78"), ("US 10Y", "5.06%")]
 colw = (W - MARG * 2 - 24) // len(TICKS)
 for i, (lab, val) in enumerate(TICKS):
     x = 46 + i * colw
-    d.text((x, SB + 36), val, font=TICKV, fill=RED if val.startswith("-") else (24, 152, 90))
-    d.text((x, SB + 80), lab, font=TICKL, fill=(92, 102, 122))
+    d.text((x, SB + 30), val, font=TICKV, fill=RED if val.startswith("-") else (24, 152, 90))
+    d.text((x, SB + 70), lab, font=TICKL, fill=(92, 102, 122))
 
-d.text((MARG, H - 24), "NODE 22 main.ts COPIES THIS FILE TO /output/entry.png  ·  NO NETWORK AT GRADE TIME  ·  make.fun news-image-20261204",
-       font=SMALL, fill=(114, 128, 152))
+# ---- also reported that day: the short list, so the board is not one beat's ----
+ALSO = [
+    "SYRIA: US clears way to arm Damascus",
+    "YEMEN: Saudi strikes on Saada; missile down",
+    "CAR: fire hurts migrants the US deported",
+    "CUBA: plane drops leaflets over Havana",
+    "EU: definitive duties on Chinese tyres",
+    "US: Keystone XL revived by a permit bill",
+    "LEBANON: Iranian delegation lands in Beirut",
+    "SWEDEN: scholar Malm held in Paris",
+]
+AS_B = SB + 98
+d.text((MARG, AS_B), "ALSO REPORTED ON 4 DECEMBER", font=TICKL, fill=(140, 154, 178))
+half = (W - MARG * 2) // 2
+for i, line in enumerate(ALSO):
+    col, row = i % 2, i // 2
+    d.text((MARG + col * half, AS_B + 21 + row * 20), "· " + line, font=TICKL, fill=(176, 190, 212))
+
+# no footer under the short list: the masthead already says what the board is
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
 img.save(out, "PNG", optimize=True)
